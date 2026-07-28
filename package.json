@@ -1,0 +1,11 @@
+{
+  "name": "bitcoin-forecast-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dashboard interaktif forecast Bitcoin dari workbook prediksi.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}

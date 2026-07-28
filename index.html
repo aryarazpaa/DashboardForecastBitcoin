@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <title>Bitcoin Forecast Lab - Dashboard Prediksi Harga BTC</title>
+    <meta
+      name="description"
+      content="Dashboard interaktif dan responsif untuk mengeksplorasi forecast harga Bitcoin dari beberapa skenario model."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="btc-badge">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.767 19.089c4.98 0 8.674-1.66 8.674-6.07 0-2.887-1.636-4.52-4.148-5.321 1.944-.897 3.013-2.316 3.013-4.57 0-3.795-3.14-5.128-7.544-5.128H4v17h7.767z"/><path d="M7.5 7h4.8c1.8 0 3 .7 3 2.1 0 1.5-1.2 2.2-3 2.2H7.5V7z"/><path d="M7.5 11.3h5.4c2 0 3.3.8 3.3 2.4 0 1.7-1.3 2.5-3.3 2.5H7.5v-4.9z"/><line x1="8" y1="2" x2="8" y2="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="8" y1="20" x2="8" y2="22"/><line x1="12" y1="20" x2="12" y2="22"/></svg>
+            <span>BTC/USD</span>
+          </div>
+          <div>
+            <p class="eyebrow">Bitcoin Forecast Lab</p>
+            <h1>Eksplorasi Prediksi Harga Bitcoin</h1>
+          </div>
+        </div>
+        <div class="source-pill" id="sourceMeta">Memuat data...</div>
+      </header>
+
+      <section class="control-card">
+        <div class="control-header">
+          <div class="control-title">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>Parameter & Filter Model</span>
+          </div>
+          <button type="button" class="filter-toggle-btn" id="filterToggleBtn" aria-expanded="true" aria-controls="controlStrip">
+            <span class="toggle-text">Sembunyikan Filter</span>
+            <svg class="toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+          </button>
+        </div>
+
+        <div class="control-strip" id="controlStrip" aria-label="Kontrol model">
+          <label class="control-group">
+            <span>Skenario</span>
+            <select id="scenarioSelect"></select>
+          </label>
+          <label class="control-group">
+            <span>Split Data</span>
+            <select id="splitSelect"></select>
+          </label>
+          <fieldset class="control-group">
+            <legend>Window (Hari)</legend>
+            <div class="segmented scrollable-chips" id="windowButtons"></div>
+          </fieldset>
+          <label class="control-group">
+            <span>Rentang Waktu</span>
+            <select id="rangeSelect">
+              <option value="120">120 hari terakhir</option>
+              <option value="365" selected>365 hari terakhir</option>
+              <option value="all">Semua data split</option>
+              <option value="custom">Tanggal tertentu</option>
+            </select>
+          </label>
+          <div class="date-range" id="dateRangeFields" aria-label="Pilih rentang tanggal">
+            <label class="control-group">
+              <span>Mulai</span>
+              <input type="date" id="startDateInput" />
+            </label>
+            <label class="control-group">
+              <span>Selesai</span>
+              <input type="date" id="endDateInput" />
+            </label>
+          </div>
+          <fieldset class="control-group">
+            <legend>Tampilan Chart</legend>
+            <div class="segmented" id="chartButtons">
+              <button type="button" class="is-active" data-chart="price">Harga</button>
+              <button type="button" data-chart="error">Error %</button>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="stat-grid" aria-label="Ringkasan model terpilih">
+        <article class="stat-card">
+          <div class="stat-header">
+            <span>MAPE</span>
+            <span class="stat-badge info" title="Mean Absolute Percentage Error">Akurasi</span>
+          </div>
+          <strong id="mapeValue">-</strong>
+          <small id="mapeContext">-</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-header">
+            <span>Directional Acc.</span>
+            <span class="stat-badge success" title="Akurasi arah pergerakan">Trend</span>
+          </div>
+          <strong id="directionValue">-</strong>
+          <small id="directionContext">-</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-header">
+            <span>Bias Rata-rata</span>
+            <span class="stat-badge neutral">Deviasi</span>
+          </div>
+          <strong id="biasValue">-</strong>
+          <small id="biasContext">-</small>
+        </article>
+        <article class="stat-card highlight">
+          <div class="stat-header">
+            <span>Prediksi Terakhir</span>
+            <span class="stat-badge btc">Aktual vs Pred</span>
+          </div>
+          <strong id="lastPredValue">-</strong>
+          <small id="lastPredContext">-</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <article class="chart-panel">
+          <div class="panel-heading">
+            <div class="heading-meta">
+              <h2 id="chartTitle">Harga aktual vs prediksi</h2>
+              <p id="chartSubtitle">-</p>
+            </div>
+            <div class="model-badge" id="modelBadge">-</div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="mainChart" role="img" aria-labelledby="chartTitle chartSubtitle"></svg>
+            <div class="tooltip" id="chartTooltip" hidden></div>
+          </div>
+          <div class="chart-footer-row">
+            <div class="legend" id="chartLegend"></div>
+            <div class="touch-hint">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v6"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 0 1 2 2v4a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.83l1.76 1.76V10a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v2.5"/></svg>
+              <span>Geser grafik untuk melihat detail</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="detail-grid">
+        <article class="detail-panel">
+          <div class="panel-heading compact">
+            <div>
+              <h2>Forecast Terbaru</h2>
+              <p>Delapan tanggal terakhir pada filter aktif</p>
+            </div>
+            <span class="table-scroll-hint">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              Geser samping
+            </span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Aktual</th>
+                  <th>Prediksi</th>
+                  <th>Error (%)</th>
+                </tr>
+              </thead>
+              <tbody id="recentBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <footer class="app-footer">
+        <div class="footer-note">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Dataset historis forecast, bukan rekomendasi finansial.</span>
+        </div>
+        <span id="footerMeta"></span>
+      </footer>
+    </main>
+
+    <script src="src/forecast-data.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>
